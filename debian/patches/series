@@ -3,3 +3,4 @@ Use-only-CPU-backend-in-build-time-tests.patch
 Take-over-some-tests-from-llama.cpp.patch
 Use-hipblas-version-to-choose-api-types.patch
 cmake-Add-option-to-use-system-libshaderc.patch
+remove-armv9.patch

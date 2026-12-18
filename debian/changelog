@@ -2,7 +2,7 @@ ggml (1.3.0-1deepin1) unstable; urgency=medium
 
   * disable rvv and armv9
 
- -- Chang Yang <yangchang@deepin.org>  Fri, 18 Dec 2026 16:10:25 +0800
+ -- Chang Yang <yangchang@deepin.org>  Fri, 18 Dec 2026 16:15:19 +0800
 
 ggml (1.3.0-1) unstable; urgency=medium
 
