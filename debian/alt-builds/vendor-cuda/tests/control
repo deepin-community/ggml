@@ -1,0 +1,17 @@
+Test-Command: debian/tests/system-info
+Features: test-name=system-info
+
+# Re-run CPU-only test to ensure that installing the CUDA backend doesn't
+# break the standard use case
+Test-Command: /usr/libexec/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/ggml/1/test-backend-ops -b CPU -o "GET_ROWS,SET_ROWS"
+Features: test-name=backend-cpu
+Depends: dpkg-dev, libggml1
+Restrictions: allow-stderr
+
+Test-Command: debian/tests/gpuisol-test-launcher nvidia
+              /usr/libexec/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/ggml/1/test-backend-ops -b CUDA0
+Features: test-name=backend-vendor-cuda-13
+Architecture: amd64 arm64
+Classes: nvidia-gpu
+Depends: dpkg-dev, libggml1-backend-vendor-cuda-13
+Restrictions: skippable, allow-stderr, skip-not-installable

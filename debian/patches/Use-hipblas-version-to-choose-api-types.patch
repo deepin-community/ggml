@@ -1,0 +1,25 @@
+From: Cordell Bloor <cgmb@debian.org>
+Date: Thu, 3 Dec 2026 15:37:48 -0600
+Subject: Use hipblas version to choose api types
+
+The types used by the hipblas API are determined by the hipblas
+version, not the HIP runtime version.
+
+Forwarded: not-needed
+---
+ src/ggml-cuda/vendors/hip.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ggml-cuda/vendors/hip.h b/src/ggml-cuda/vendors/hip.h
+index da36b4b..dcfb17f 100644
+--- a/src/ggml-cuda/vendors/hip.h
++++ b/src/ggml-cuda/vendors/hip.h
+@@ -163,7 +163,7 @@ typedef uint64_t ggml_cuda_thread_mask_t;
+ #define CUBLAS_STATUS_INTERNAL_ERROR HIPBLAS_STATUS_INTERNAL_ERROR
+ #define CUBLAS_STATUS_NOT_SUPPORTED HIPBLAS_STATUS_NOT_SUPPORTED
+ 
+-#if HIP_VERSION >= 60500000
++#if hipblasVersionMajor >= 3
+ #define CUBLAS_COMPUTE_16F HIPBLAS_COMPUTE_16F
+ #define CUBLAS_COMPUTE_32F HIPBLAS_COMPUTE_32F
+ #define CUBLAS_COMPUTE_32F_FAST_16F HIPBLAS_COMPUTE_32F_FAST_16F

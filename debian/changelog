@@ -1,8 +1,309 @@
-ggml (0.16.0-1deepin1) unstable; urgency=medium
+ggml (1.3.0-1deepin1) unstable; urgency=medium
 
   * disable rvv and armv9
 
- -- lichenggang <lichenggang@deepin.org>  Thu, 16 Jul 2026 13:40:04 +0800
+ -- Chang Yang <yangchang@deepin.org>  Fri, 18 Dec 2026 16:10:25 +0800
+
+ggml (1.3.0-1) unstable; urgency=medium
+
+  [ Christian Kastner ]
+  * Add instructions and JSON for scheduling tests on ci.ai.debian.net
+
+  [ Mathieu Baudier ]
+  * New upstream version 1.3.0
+    - Drop patch working around LLVM 21 crash (fixed with upstream PR 34354)
+    - Update libggml1.symbols with new symbols
+  * Compress HIP binaries with --offload-compress
+  * Use system libshaderc
+   - Add option GGML_VULKAN_USE_SYSTEM_SHADERC via a new patch
+
+ -- Mathieu Baudier <mbaudier@argeo.org>  Thu, 17 Dec 2026 08:20:12 +0100
+
+ggml (1.2.0-1) unstable; urgency=medium
+
+  [ Christian Kastner ]
+  * vendor-cuda: Bump CUDA minimum to 13.3 (oldest in resolute)
+  * cut-bpo-prerelease.sh
+    - Rename WORKDIR to SALSA_WORKDIR
+    - Add option parsing
+    - Make script usable outside of Salsa
+    - Move script to d/scripts
+  * Add new script for registering alt-build origtgz
+
+  [ Cordell Bloor ]
+  * Add d/p/Use-hipblas-version-to-choose-api-types.patch
+
+  [ Mathieu Baudier ]
+  * New upstream version 1.2.0
+    - Refresh patches
+    - Update libggml1.symbols with new symbols
+
+ -- Mathieu Baudier <mbaudier@argeo.org>  Sat, 05 Dec 2026 12:46:37 +0100
+
+ggml (1.1.1-3) unstable; urgency=medium
+
+  * vendor-cuda: Add cuda-nvml-dev-13-2 to Build-Depends
+    There is no cuda-nvml-dev-13, so this effectively forces a build with
+    CUDA 13.2 instead of allowing for CUDA 13.x as before.
+  * cuda, vendor-cuda: Implement a 'pkg.ggml.mincuda' build profile
+  * vendor-cuda: Drop the transitional dummy package
+  * vendor-rocm: Use CMAKE_HIP_ARCHITECTURES instead of GPU_TARGETS
+  * vendor-rocm: Implement a pkg.ggml.minhip build profile
+
+ -- Christian Kastner <ckk@debian.org>  Sat, 28 Nov 2026 19:22:53 +0100
+
+ggml (1.1.1-2) unstable; urgency=medium
+
+  * autopkgtests need dpkg-dev
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 27 Nov 2026 20:13:43 +0100
+
+ggml (1.1.1-1) unstable; urgency=medium
+
+  [ Christian Kastner ]
+  * vendor-cuda: Add libcublasLt to shlibs.local. Fixes a FTBFS
+  * vendor-cuda: Bump default CUDA to 13.5
+  * Add Work-around-llvm-21-segfault-with-CDNA1-2.patch
+  * Resync Take-over-some-tests-from-llama.cpp.patch from llama.cpp
+  * Update libggml1.symbols with new symbols
+
+  [ Mathieu Baudier ]
+  * New upstream version 1.1.1
+  * Drop merged upstream patch and refresh tests added from llama.cpp
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 27 Nov 2026 07:40:32 +0100
+
+ggml (1.0.0-1) unstable; urgency=medium
+
+  * Upload to unstable.
+
+ -- Christian Kastner <ckk@debian.org>  Mon, 23 Nov 2026 12:15:39 +0100
+
+ggml (1.0.0-1~exp5) experimental; urgency=medium
+
+  * Fix another envvar name in gpuisol-test-launcher
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 20 Nov 2026 07:29:37 +0100
+
+ggml (1.0.0-1~exp4) experimental; urgency=medium
+
+  * Fixes to d/copyright
+  * Fix envvar names in gpuisol-test-launcher
+
+ -- Christian Kastner <ckk@debian.org>  Thu, 19 Nov 2026 18:32:17 +0100
+
+ggml (1.0.0-1~exp3) experimental; urgency=medium
+
+  * alt-builds: Fix main libggml dependency version
+    This was buggy, resulting in too strict dependencies for backports
+  * Drop Downgrade-ROCm-dependency-to-5.5.patch
+    Upstream has progressed far enough that this patch is no longer tenable
+  * Replace HIP patch with proper fix from upstream
+
+ -- Christian Kastner <ckk@debian.org>  Sun, 15 Nov 2026 21:39:04 +0100
+
+ggml (1.0.0-1~exp2) experimental; urgency=medium
+
+  * Fix backend install path after SOVER bump
+
+ -- Christian Kastner <ckk@debian.org>  Sun, 15 Nov 2026 18:40:26 +0100
+
+ggml (1.0.0-1~exp1) experimental; urgency=medium
+
+  * New upstream version 1.0.0
+    - This release bumps the SOVER of libggml
+    - Refresh patches
+  * Rename libggml0* to libggml1*
+  * Remove dropped symbols from libggml0.symbols (triggering SOVER bump)
+  * Add newly appeared symbols to libggml0.symbols
+  * Install tests to SOVER-specific path
+
+ -- Christian Kastner <ckk@debian.org>  Sun, 15 Nov 2026 08:18:17 +0100
+
+ggml (0.29.0-1) unstable; urgency=medium
+
+  * New upstream version 0.29.0
+  * Update libggml0.symbols with new symbols
+  * Disable warnings cluttering the logs ('warning: loop not unrolled')
+  * Restrict pkg-rocm-tools build dependency to amd64
+  * Update ROCm version to v10.1 in vendor-rocm alternative build
+    and rename its backend package to libggml0-backend-vendor-hip
+
+ -- Mathieu Baudier <mbaudier@argeo.org>  Sat, 14 Nov 2026 19:07:43 +0100
+
+ggml (0.28.0-1) unstable; urgency=medium
+
+  * New upstream version 0.28.0
+    - Refresh patches
+    - Add HIP-Enable-warp-sync-functions.patch
+  * Update libggml0.symbols with new symbols
+  * CI: Add script for automatically generating bpo pre-releases
+  * CI: Add pipeline for cutting bpo pre-releases
+
+ -- Christian Kastner <ckk@debian.org>  Thu, 29 Oct 2026 20:07:54 +0100
+
+ggml (0.27.0-1) unstable; urgency=medium
+
+  * New upstream version 0.27.0
+    - Refresh patches
+  * Drop some unsupported symbols from libggml0.symbols
+    These symbols were exported accidentally, and were never intended to be
+    part of the ABI
+  * Update libggml0.symbols with new symbols
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 16 Oct 2026 08:11:42 +0200
+
+ggml (0.26.0-1) unstable; urgency=medium
+
+  * New upstream version 0.26.0
+    - Update Downgrade-ROCm-dependency-to-5.5.patch to re-apply
+    - Refresh patches
+  * Update libggml0.symbols with new symbols
+  * Drop ggml_backend_buft_get_alloc_size from libggml0.symbols
+    This was an internal symbol that accidentally got leaked
+
+ -- Christian Kastner <ckk@debian.org>  Tue, 06 Oct 2026 20:48:13 +0200
+
+ggml (0.25.3-1) unstable; urgency=medium
+
+  * New upstream version 0.25.3
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 25 Sep 2026 15:00:06 +0200
+
+ggml (0.25.2-1) unstable; urgency=medium
+
+  * New upstream version 0.25.2
+    - Refresh patches
+
+ -- Christian Kastner <ckk@debian.org>  Thu, 24 Sep 2026 19:36:19 +0200
+
+ggml (0.25.1-1) unstable; urgency=medium
+
+  [ Christian Kastner ]
+  * New upstream version 0.25.0
+    - Refresh patches
+  * vendor-rocm:
+    - Build as Release, instead of RelWithDebInfo
+      Otherwise the build gets too big for the linker to handle
+    - Enable the previously overlooked gfx9nn architectures
+    - Fix autopkgtest gating NVIDIA -> AMD GPU
+  * Update libggml0.symbols with new symbols
+  * Update d/copyright
+
+  [ Talha Can Havadar ]
+  * d/{control,rules}: build ROCm/HIP support only for amd64.
+    Upstream ROCm supports amd64 only. Gate the HIP build-deps, the HIP arch
+    list, and the libggml0-backend-hip binary. (LP: #2166374)
+
+ -- Christian Kastner <ckk@debian.org>  Wed, 23 Sep 2026 18:33:22 +0200
+
+ggml (0.24.0-1) unstable; urgency=medium
+
+  * New upstream version 0.24.0
+    - Refresh patches
+  * Update libggml0.symbols with new symbols
+  * Update d/copyright
+
+ -- Christian Kastner <ckk@debian.org>  Mon, 14 Sep 2026 17:17:21 +0200
+
+ggml (0.23.0-1) unstable; urgency=medium
+
+  * New upstream version 0.23.0
+    - Refresh patches
+  * Update libggml0.symbols with new symbols
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 04 Sep 2026 15:26:33 +0200
+
+ggml (0.22.0-1) unstable; urgency=medium
+
+  [ Christian Kastner ]
+  * New upstream version 0.22.0
+    - Refresh patches
+  * alt-builds:
+    - Simplify shell script overlooked in 7126653
+    - Simplify dependency relationships to libggml-dev
+    - Run less expensive CPU regression tests
+  * Update libggml0.symbols with new symbols
+
+  [ Talha Can Havadar ]
+  * d/rules: add heartbeat for ubuntu builds on riscv64 to prevent timeout
+
+ -- Christian Kastner <ckk@debian.org>  Tue, 25 Aug 2026 23:11:42 +0200
+
+ggml (0.21.0-1) unstable; urgency=medium
+
+  * New upstream version 0.21.0
+    - Refresh patches
+  * Update libggml0.symbols with new symbols
+  * cuda, vendor-*: Add autopkgtests to re-run CPU tests
+    We don't need to run the full test, though
+  * Re-organize the alternative builds into subdirectories
+    alt-builds/{cuda,vendor-cuda,vendor-rocm}
+  * alt-builds
+    - Simplify shell scripts
+    - Remove irrelevant files from src:ggml
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 21 Aug 2026 15:00:40 +0200
+
+ggml (0.20.2-1) unstable; urgency=medium
+
+  [ Christian Kastner ]
+  * vendor-cuda: Hard-depend on gcc-15, for CUDA 13.x
+
+  [ Mathieu Baudier ]
+  * New upstream version 0.20.2
+
+ -- Mathieu Baudier <mbaudier@argeo.org>  Sat, 15 Aug 2026 08:54:47 +0200
+
+ggml (0.19.0-1) unstable; urgency=medium
+
+  * New upstream version 0.19.0
+    - Refresh patches
+  * Update libggml0.symbols with new symbols
+  * vendor-cuda: Bump default install to 13.3
+
+ -- Christian Kastner <ckk@debian.org>  Mon, 10 Aug 2026 21:57:04 +0200
+
+ggml (0.18.1-1) unstable; urgency=medium
+
+  * New upstream version 0.18.1
+    - Refresh patches
+  * Revert autopkgtest: Explicitly depend on libggml0 even for backends
+    This messes with ggml's migration, because an implicit dependency on
+    ggml-cuda is detected. This was pretty defensive in the first place,
+    anyway.
+  * More renames of cudabuild.sh
+
+ -- Christian Kastner <ckk@debian.org>  Tue, 04 Aug 2026 20:37:13 +0200
+
+ggml (0.18.0-1) unstable; urgency=medium
+
+  * New upstream version 0.18.0
+    - Drop obsolete tests-initialize-all-tensors-in-test_dsv4_hc.patch
+    - Refresh patches
+  * Limit vendor-rocm to amd64
+  * vendor builds: Be more precise in install instructions
+  * ggml-cuda: Allow for backported libggml-dev
+  * autopkgtest: Split tests of ggml, ggml-cuda, ggml-vendor-*
+  * autopkgtest: Explicitly depend on libggml0 even for backends
+
+ -- Christian Kastner <ckk@debian.org>  Thu, 30 Jul 2026 15:52:50 +0200
+
+ggml (0.17.0-1) unstable; urgency=medium
+
+  [ Christian Kastner ]
+  * New upstream version 0.17.0
+    - Refresh patches
+  * Update libggml0.symbols with new symbols
+  * Implement conversion to ggml-vendor-rocm
+    - Build HIP backend against AMD-provided packages
+
+  [ Mathieu Baudier ]
+  * Improve CUDA-related naming conventions and documentation
+  * Move the vendor backends documentation to libggml0
+  * Upstream fix as patch for intermittently failing tests
+
+ -- Christian Kastner <ckk@debian.org>  Fri, 24 Jul 2026 10:37:47 +0200
 
 ggml (0.16.0-1) unstable; urgency=medium
 

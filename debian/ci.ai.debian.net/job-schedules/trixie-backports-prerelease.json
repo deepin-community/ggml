@@ -1,0 +1,110 @@
+[
+    {
+        "arch": [
+            "amd64",
+            "arm64+cixp1"
+        ],
+        "suite": "stable",
+        "tests": [
+            {
+                "trigger": "pre-release",
+                "package": "ggml",
+                "backend": "podman",
+                "autopkgtest": "",
+                "is_private": false,
+                "extra-apt-sources": [
+                    "trixie-backports-devppa"
+                ],
+                "pin-packages": []
+            }
+        ]
+    },
+    {
+        "arch": [
+            "amd64+gfx1030",
+            "amd64+gfx1032",
+            "amd64+gfx1034",
+            "amd64+gfx1100",
+            "amd64+gfx1101",
+            "amd64+gfx1102"
+        ],
+        "suite": "stable",
+        "tests": [
+            {
+                "trigger": "pre-release",
+                "package": "ggml",
+                "backend": "qemu+rocm",
+                "autopkgtest": "",
+                "is_private": false,
+                "extra-apt-sources": [
+                    "trixie-backports-devppa"
+                ],
+                "pin-packages": []
+            }
+        ]
+    },
+    {
+        "arch": [
+            "amd64+gfx1030",
+            "amd64+gfx1032",
+            "amd64+gfx1034",
+            "amd64+gfx1100",
+            "amd64+gfx1101",
+            "amd64+gfx1102"
+        ],
+        "suite": "stable",
+        "tests": [
+            {
+                "trigger": "pre-release",
+                "package": "ggml-vendor-rocm",
+                "backend": "qemu+vendorrocm",
+                "autopkgtest": "",
+                "is_private": false,
+                "extra-apt-sources": [
+                    "trixie-backports-devppa",
+                    "trixie-backports-devppa-amd"
+                ],
+                "pin-packages": []
+            }
+        ]
+    },
+    {
+        "arch": [
+            "amd64+sm_86"
+        ],
+        "suite": "stable",
+        "tests": [
+            {
+                "trigger": "pre-release",
+                "package": "ggml-cuda",
+                "backend": "qemu+cuda",
+                "autopkgtest": "",
+                "is_private": false,
+                "extra-apt-sources": [
+                    "trixie-backports-devppa"
+                ],
+                "pin-packages": []
+            }
+        ]
+    },
+    {
+        "arch": [
+            "amd64+sm_86"
+        ],
+        "suite": "stable",
+        "tests": [
+            {
+                "trigger": "pre-release",
+                "package": "ggml-vendor-cuda",
+                "backend": "qemu+vendorcuda",
+                "autopkgtest": "",
+                "is_private": false,
+                "extra-apt-sources": [
+                    "trixie-backports-devppa",
+                    "trixie-backports-devppa-nvidia"
+                ],
+                "pin-packages": []
+            }
+        ]
+    }
+]

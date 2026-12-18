@@ -1,0 +1,31 @@
+From: Mathieu Baudier <mbaudier@argeo.org>
+Date: Thu, 17 Dec 2026 11:43:43 +0100
+Subject: cmake: Add option to use system libshaderc
+
+---
+ src/ggml-vulkan/cmake/shaderc.cmake | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/ggml-vulkan/cmake/shaderc.cmake b/src/ggml-vulkan/cmake/shaderc.cmake
+index d5b9362..00f31c8 100644
+--- a/src/ggml-vulkan/cmake/shaderc.cmake
++++ b/src/ggml-vulkan/cmake/shaderc.cmake
+@@ -1,8 +1,18 @@
+ include(ExternalProject)
+ 
++option(GGML_VULKAN_USE_SYSTEM_SHADERC "Use system libshaderc instead of building from source" OFF)
++
+ set(GGML_VULKAN_SHADERC_SOURCE_DIR "" CACHE PATH "Use a local Shaderc checkout with its third_party dependencies")
+ 
+ function(ggml_vk_add_shaderc)
++    if (GGML_VULKAN_USE_SYSTEM_SHADERC)
++        find_package(PkgConfig REQUIRED)
++        pkg_check_modules(SHADERC REQUIRED IMPORTED_TARGET shaderc)
++        add_library(ggml-vulkan::shaderc INTERFACE IMPORTED GLOBAL)
++        target_link_libraries(ggml-vulkan::shaderc INTERFACE PkgConfig::SHADERC)
++        return()
++    endif()
++    
+     set(build_dir "${CMAKE_BINARY_DIR}/vk-shaderc")
+ 
+     # The private configure needs the target toolchain even when the shader metadata generator uses the host toolchain.

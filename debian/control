@@ -7,8 +7,6 @@ Standards-Version: 4.7.4
 Vcs-Browser: https://salsa.debian.org/deeplearning-team/ggml
 Vcs-Git: https://salsa.debian.org/deeplearning-team/ggml.git
 Homepage: https://github.com/ggml-org/ggml
-# ckk 2025-11-24: HIP backend is temporarily disabled
-#   see https://lists.debian.org/debian-ai/2025/11/msg00146.html
 Build-Depends: cmake,
                debhelper-compat (= 13),
                libblas-dev                                <!pkg.ggml.noblas>,
@@ -16,28 +14,31 @@ Build-Depends: cmake,
                libvulkan-dev                              <!pkg.ggml.novulkan>,
                glslc                                      <!pkg.ggml.novulkan>,
                spirv-headers                              <!pkg.ggml.novulkan>,
-               pkg-rocm-tools (>= 0.9.1~)                 <!pkg.ggml.nohip>,
+               libshaderc-dev (>= 2026.4)                 <!pkg.ggml.novulkan>,
+               pkg-rocm-tools (>= 0.9.1~) [amd64]         <!pkg.ggml.nohip>,
 # libamdhip64-dev is normally included via hipcc, but we need to be explicit
 # here because we require a version with a fixed bf16 header
-               libamdhip64-dev (>= 5.7.1-6+deb13u1) [amd64 arm64] <!pkg.ggml.nohip>,
+# Upstream ROCm supports amd64 only, so restrict the HIP build-deps
+# accordingly on both Debian and Ubuntu.
+               libamdhip64-dev (>= 5.7.1-6+deb13u1) [amd64] <!pkg.ggml.nohip>,
 # hipcc 7.0.2+dfsg-2 is the first version for which the CMAKE_HIP_COMPILER is
 # automatically detected
-               hipcc (>= 7.0.2+dfsg-2) [amd64 arm64]      <!pkg.ggml.nohip>,
-               libhipblas-dev [amd64 arm64]               <!pkg.ggml.nohip>,
-               librocblas-dev [amd64 arm64]               <!pkg.ggml.nohip>,
+               hipcc (>= 7.0.2+dfsg-2) [amd64]            <!pkg.ggml.nohip>,
+               libhipblas-dev [amd64]                     <!pkg.ggml.nohip>,
+               librocblas-dev [amd64]                     <!pkg.ggml.nohip>,
 
-Package: libggml0
+Package: libggml1
 Architecture: amd64 arm64 loong64 ppc64 ppc64el riscv64 s390x
 Multi-Arch: same
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-Suggests: libggml0-backend-blas,
-          libggml0-backend-cuda,
-          libggml0-backend-hip,
-          libggml0-backend-rpc,
-          libggml0-backend-vulkan,
-Breaks: libggml, libggml0-backend-cpu
-Replaces: libggml, libggml0-backend-cpu
+Suggests: libggml1-backend-blas,
+          libggml1-backend-cuda,
+          libggml1-backend-hip,
+          libggml1-backend-rpc,
+          libggml1-backend-vulkan,
+Breaks: libggml, libggml1-backend-cpu
+Replaces: libggml, libggml1-backend-cpu
 Description: Tensor library for machine learning - libraries
  ggml is a tensor library for machine learning with the following features:
  .
@@ -58,7 +59,7 @@ Package: libggml-dev
 Section: libdevel
 Architecture: amd64 arm64 loong64 ppc64 ppc64el riscv64 s390x
 Multi-Arch: same
-Depends: libggml0 (= ${binary:Version}),
+Depends: libggml1 (= ${binary:Version}),
          ${misc:Depends},
 Breaks: libggml, libggml-cpu, libggml-blas, libggml-hip, libggml-vulkan
 Replaces: libggml, libggml-cpu, libggml-blas, libggml-hip, libggml-vulkan
@@ -78,14 +79,14 @@ Description: Tensor library for machine learning - development files
  .
  This package provides the development files.
 
-Package: libggml0-backend-blas
+Package: libggml1-backend-blas
 Architecture: amd64 arm64 loong64 ppc64 ppc64el riscv64 s390x
 Multi-Arch: same
-Depends: libggml0 (= ${binary:Version}),
+Depends: libggml1 (= ${binary:Version}),
          ${misc:Depends},
          ${shlibs:Depends}
 Recommends: libopenblas0 | libblis4 | libmkl-rt | libblas3
-Provides: libggml0-backend (= ${binary:Version})
+Provides: libggml1-backend (= ${binary:Version})
 Build-Profiles: <!pkg.ggml.noblas>
 Description: Tensor library for machine learning - BLAS backend
  ggml is a tensor library for machine learning with the following features:
@@ -103,14 +104,16 @@ Description: Tensor library for machine learning - BLAS backend
  .
  This package provides the BLAS backend.
 
-Package: libggml0-backend-hip
-Architecture: amd64 arm64
+Package: libggml1-backend-hip
+Architecture: amd64
 Multi-Arch: same
 XB-X-ROCm-GPU-Architecture: ${rocm:GPU-Architecture}
-Depends: libggml0 (= ${binary:Version}),
+Depends: libggml1 (= ${binary:Version}),
          ${misc:Depends},
          ${shlibs:Depends}
-Provides: libggml0-backend (= ${binary:Version})
+Provides: libggml1-backend (= ${binary:Version}),
+          libggml1-backend-hip (= ${binary:Version}),
+Conflicts: libggml1-backend-hip
 Build-Profiles: <!pkg.ggml.nohip>
 Description: Tensor library for machine learning - HIP backend
  ggml is a tensor library for machine learning with the following features:
@@ -128,14 +131,14 @@ Description: Tensor library for machine learning - HIP backend
  .
  This package provides the HIP backend, for AMD GPUs.
 
-Package: libggml0-backend-rpc
+Package: libggml1-backend-rpc
 Architecture: amd64 arm64 loong64 ppc64 ppc64el riscv64 s390x
 Multi-Arch: same
-Depends: libggml0 (= ${binary:Version}),
+Depends: libggml1 (= ${binary:Version}),
          ${misc:Depends},
          ${shlibs:Depends}
 Recommends: libopenblas0 | libblis4 | libmkl-rt | libblas3
-Provides: libggml0-backend (= ${binary:Version})
+Provides: libggml1-backend (= ${binary:Version})
 Build-Profiles: <!pkg.ggml.noblas>
 Description: Tensor library for machine learning - RPC backend
  ggml is a tensor library for machine learning with the following features:
@@ -153,15 +156,15 @@ Description: Tensor library for machine learning - RPC backend
  .
  This package provides the RPC backend.
 
-Package: libggml0-backend-vulkan
+Package: libggml1-backend-vulkan
 Architecture: amd64 arm64 loong64 ppc64 ppc64el riscv64 s390x
 Multi-Arch: same
-Depends: libggml0 (= ${binary:Version}),
+Depends: libggml1 (= ${binary:Version}),
          ${misc:Depends},
          ${shlibs:Depends}
 Suggests: mesa-vulkan-drivers,
           nvidia-vulkan-icd,
-Provides: libggml0-backend (= ${binary:Version})
+Provides: libggml1-backend (= ${binary:Version})
 Build-Profiles: <!pkg.ggml.novulkan>
 Description: Tensor library for machine learning - Vulkan backend
  ggml is a tensor library for machine learning with the following features:

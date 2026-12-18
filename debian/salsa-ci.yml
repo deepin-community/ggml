@@ -1,14 +1,3 @@
-# This is a template from
-# https://salsa.debian.org/salsa-ci-team/pipeline/-/raw/master/recipes/salsa-ci.yml
-#
-# If this pipeline is not running at after committing and pushing this file,
-# ensure that https://salsa.debian.org/%{project_path}/-/settings/ci_cd has in
-# field "CI/CD configuration file" filename "debian/salsa-ci.yml".
-#
-# Feel free disable and enable tests to find a good balance between extensive
-# coverage and having a consistently green pipeline where failures are rare
-# enough that they are always investigated and addressed. For documeenation
-# please read https://salsa.debian.org/salsa-ci-team/pipeline
 ---
 include:
   - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
@@ -22,3 +11,47 @@ variables:
   SALSA_CI_DISABLE_CCACHE: 1 # Fails on debrebuild because ccache presence is logged
   SALSA_CI_IGNORED_BRANCHES: /^llama\.cpp-dev\//
   DEB_BUILD_PROFILES: pkg.ggml.minhip
+
+cut-bpo-prerelease:
+  stage: publish
+  image: debian:stable
+  rules:
+     - if: $CI_COMMIT_BRANCH == "debian/unstable"
+  resource_group: cut-bpo-prerelease
+
+  parallel:
+    matrix:
+      - PRERELEASE_BRANCH:
+        - llama.cpp-dev/trixie-backports
+        - llama.cpp-dev/resolute-backports
+        - llama.cpp-dev/noble-backports
+
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+    BOT_NAME: "Debian GGML Maintenance Bot"
+    BOT_EMAIL: "debian-ai@lists.debian.org"
+    DEBIAN_FRONTEND: noninteractive
+    SALSA_WORKDIR: "$CI_PROJECT_DIR/.cut-bpo-release.out"
+
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends ca-certificates dpkg-dev git git-buildpackage libdistro-info-perl
+    - git config user.name "$BOT_NAME"
+    - git config user.email "$BOT_EMAIL"
+    - git checkout -B debian/unstable
+
+  script:
+    - debian/scripts/cut-bpo-prerelease.sh $PRERELEASE_BRANCH
+
+  after_script:
+    - |
+      set -eo pipefail
+      if [ -f "$SALSA_WORKDIR/$PRERELEASE_BRANCH/publish" ] ; then
+        git add debian/changelog
+        git commit -F "$SALSA_WORKDIR/$PRERELEASE_BRANCH/msg"
+        TAG="$(head -n 1 "$SALSA_WORKDIR/$PRERELEASE_BRANCH/tag")"
+        git tag --no-sign "$TAG"
+        git push --force-with-lease origin "$PRERELEASE_BRANCH"
+        git push origin "$TAG"
+      fi
