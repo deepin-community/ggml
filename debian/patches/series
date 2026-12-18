@@ -3,3 +3,4 @@ Use-only-CPU-backend-in-build-time-tests.patch
 Take-over-some-tests-from-llama.cpp.patch
 Work-around-llvm-21-segfault-with-CDNA1-2.patch
 Use-hipblas-version-to-choose-api-types.patch
+remove-armv9.patch
