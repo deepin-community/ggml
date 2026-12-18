@@ -114,14 +114,14 @@ esac
 shift
 
 # Test that each variable is actually set (null or not)
-if [ -n "${ROCM_TEST_LAUNCHER_WITH_DMESG+x}" ]; then
+if [ -n "${GPUISOL_TEST_LAUNCHER_WITH_DMESG+x}" ]; then
     opt_with_dmesg=1
 fi
-if [ -n "${ROCM_TEST_LAUNCHER_WITH_AMD_DRI+x}" ]; then
+if [ -n "${GPUISOL_TEST_LAUNCHER_WITH_AMD_DRI+x}" ]; then
     opt_with_amd_dri=1
-    dri_path="${ROCM_TEST_LAUNCHER_WITH_AMD_DRI}"
+    dri_path="${GPUISOL_TEST_LAUNCHER_WITH_AMD_DRI}"
 fi
-if [ -n "${ROCM_TEST_LAUNCHER_WITH_AMD_ROCMINFO+x}" ]; then
+if [ -n "${GPUISOL_TEST_LAUNCHER_WITH_AMD_ROCMINFO+x}" ]; then
     opt_with_amd_rocminfo=1
 fi
 
