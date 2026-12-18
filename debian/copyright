@@ -32,22 +32,27 @@ Comment:
  ALTERNATIVE B - Public Domain (www.unlicense.org)
  ------------------------------------------------------------------------------
 
-Files: src/ggml-sycl/*
+Files: include/ggml-sycl.h
+       src/ggml-sycl/*
 Copyright: 2024-2025, Intel Corporation
            2025, Codeplay Software Ltd.
+           2023, Jeffrey Quesnelle and Bowen Peng
 License: Expat and Apache-2.0 with LLVM exception
 
 Files: src/ggml-cpu/ops.cpp
        src/ggml-cuda/rope.cu
-       src/ggml-metal/ggml-metal.metal
+       src/ggml-hexagon/htp/rope-ops.c
+       src/ggml-metal/kernels/rope.metal
        src/ggml-opencl/kernels/rope.cl
-       src/ggml-sycl/rope.cpp
 Copyright: 2023-2024, The ggml authors
            2023, Jeffrey Quesnelle and Bowen Peng
-License: Expat and Apache-2.0 with LLVM exception
+License: Expat
 
 Files: src/ggml-openvino/openvino/frontend.h
        src/ggml-openvino/openvino/rt_info/weightless_caching_attributes.hpp
+       src/ggml-openvino/openvino/op/gather_matmul.hpp
+       src/ggml-openvino/openvino/op/moe_compressed.hpp
+       src/ggml-openvino/openvino/pass/mark_dequantization_subgraph.h
 Copyright: 2018-2026, Intel Corporation
 License: Apache-2.0
 Comment: These files are not used by our build. They are kept solely to avoid

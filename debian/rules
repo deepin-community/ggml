@@ -15,7 +15,7 @@ CMAKE_OPTS  = -DGGML_NATIVE=OFF \
               -DGGML_BUILD_EXAMPLES=OFF \
               -DGGML_INSTALL_TESTS=ON \
               -DGGML_BACKEND_DL=ON \
-              -DGGML_BACKEND_DIR=/usr/lib/${DEB_HOST_MULTIARCH}/ggml/backends0
+              -DGGML_BACKEND_DIR=/usr/lib/${DEB_HOST_MULTIARCH}/ggml/backends1
 
 #
 # See debian/README.Source
@@ -23,17 +23,9 @@ CMAKE_OPTS  = -DGGML_NATIVE=OFF \
 
 ## CPU ##
 # Build all CPU variants where supported
-ifneq ($(filter $(DEB_HOST_ARCH),amd64 arm64 ppc64el),)
+ifneq ($(filter $(DEB_HOST_ARCH),amd64 arm64 ppc64el riscv64),)
 CMAKE_OPTS += -DGGML_CPU_ALL_VARIANTS=ON
 # Disable all features where all CPU variants are not supported
-else ifeq ($(DEB_HOST_ARCH),riscv64)
-CMAKE_OPTS += -DGGML_RVV=OFF
-CMAKE_OPTS += -DGGML_RV_ZFH=OFF
-CMAKE_OPTS += -DGGML_XTHEADVECTOR=OFF
-CMAKE_OPTS += -DGGML_RV_ZICBOP=OFF
-CMAKE_OPTS += -DGGML_RV_ZIHINTPAUSE=OFF
-CMAKE_OPTS += -DGGML_RV_ZBA=OFF
-CMAKE_OPTS += -DGGML_CPU_RISCV64_SPACEMIT=OFF
 else ifeq ($(DEB_HOST_ARCH),loong64)
 CMAKE_OPTS += -DGGML_LASX=OFF
 else ifeq ($(DEB_HOST_ARCH),s390x)
@@ -59,7 +51,9 @@ endif ## Vulkan ##
 
 
 ## HIP ##
-ifneq ($(filter $(DEB_HOST_ARCH),amd64 arm64),)
+# Upstream ROCm supports amd64 only; keep the HIP build restricted to
+# that arch on both Debian and Ubuntu.
+ifeq ($(DEB_HOST_ARCH),amd64)
 ifeq ($(filter pkg.ggml.nohip,$(DEB_BUILD_PROFILES)),)
 BACKEND_HIP_ACTIVATED = 1
 
@@ -70,8 +64,20 @@ export ROCM_TARGET_ARCH_FIXED=gfx1030
 endif
 
 CMAKE_OPTS += -DGGML_HIP=ON -DCMAKE_HIP_ARCHITECTURES="$(shell rocm-target-arch --sep ';')"
+
+# Disable warnings cluttering the logs ('warning: loop not unrolled')
+# Apparently caused by '#pragma unroll' in the CUDA code used by the HIP build.
+CMAKE_OPTS += -DCMAKE_HIP_FLAGS="-Wno-pass-failed"
+
 endif
 endif ## HIP ##
+
+
+# Launchpad-specific tweaks (heartbeat for the riscv64 build-log
+# inactivity timeout) live in a separate include so this file stays tidy.
+# On Debian and non-riscv64 Ubuntu buildds UBUNTU_HEARTBEAT_WRAP is empty
+# and this include is effectively a no-op.
+include debian/ubuntu.mk
 
 
 %:
@@ -79,6 +85,13 @@ endif ## HIP ##
 
 override_dh_auto_configure:
 	dh_auto_configure -- $(CMAKE_OPTS)
+
+# $(UBUNTU_HEARTBEAT_WRAP) is empty on Debian and non-riscv64 Ubuntu
+# buildds; on Launchpad riscv64 it starts a 10-min heartbeat in the same
+# shell as dh_auto_build and installs an EXIT trap that stops it, so the
+# recipe below stays a normal "dh_auto_build" call (LP: #2166374).
+override_dh_auto_build:
+	$(UBUNTU_HEARTBEAT_WRAP) dh_auto_build
 
 # dwz doesn't fully support DWARF-5 yet, see #1016936
 # The HIP build produces DWARF-5 stuff

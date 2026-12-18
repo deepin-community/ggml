@@ -1,0 +1,56 @@
+Source: ggml-vendor-rocm
+Section: vendor-amd/libs
+Maintainer: Debian Deep Learning Team <debian-ai@lists.debian.org>
+Uploaders: Christian Kastner <ckk@debian.org>,
+           Mathieu Baudier <mbaudier@argeo.org>,
+Standards-Version: 4.7.4
+Vcs-Browser: https://salsa.debian.org/deeplearning-team/ggml
+Vcs-Git: https://salsa.debian.org/deeplearning-team/ggml.git
+Homepage: https://github.com/ggml-org/ggml
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               libggml-dev (>= @GGML_DEBIAN_VERSION@~),
+               libggml-dev (<< @GGML_DEBIAN_VERSION@.1~),
+               pkgconf,
+               amdrocm-base10.1,
+               amdrocm-blas-dev10.1,
+               amdrocm-blas-host10.1,
+               amdrocm-hipblas-common-dev10.1,
+               amdrocm-llvm-dev10.1,
+               amdrocm-runtime-dev10.1,
+               amdrocm-solver-dev10.1,
+               amdrocm-solver-host10.1,
+
+Package: libggml1-backend-vendor-hip
+Architecture: amd64
+Multi-Arch: same
+Depends: libggml1 (>= @GGML_DEBIAN_VERSION@~),
+         libggml1 (<< @GGML_DEBIAN_VERSION@.1~),
+         ${misc:Depends},
+         ${shlibs:Depends},
+         amdrocm-blas10.1 | ${vendor-rocm:arch-Depends},
+Provides: libggml1-backend (= ${binary:Version}),
+          libggml1-backend-hip (= ${binary:Version}),
+Conflicts: libggml1-backend-hip
+Replaces: libggml1-backend-vendor-hip-7.14 (<< 0.29.0-1)
+Breaks: libggml1-backend-vendor-hip-7.14 (<< 0.29.0-1)
+Description: Tensor library for machine learning - Vendor HIP backend
+ ggml is a tensor library for machine learning with the following features:
+ .
+  * Low-level cross-platform implementation
+  * Integer quantization support
+  * Broad hardware support
+  * Automatic differentiation
+  * ADAM and L-BFGS optimizers
+  * No third-party dependencies
+  * Zero memory allocations during runtime
+ .
+ On Debian, ggml is shipped as a package that depends on one of the CPU or
+ GPU backends.
+ .
+ This package provides a HIP backend, for AMD GPUs, built against the
+ lastest vendor version of AMD ROCm.
+ .
+ To use this package, you will also need to add AMD's repository,
+ see README.vendor-hip.md in
+ /usr/share/doc/libggml1-backend-vendor-hip-/.
